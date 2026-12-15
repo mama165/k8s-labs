@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: q4
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken
+  namespace: q4
+spec:
+  containers:
+  - name: web
+    image: nginx:1.27-doesnotexist

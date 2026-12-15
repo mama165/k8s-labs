@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: q2
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: alpha
+  namespace: q2
+  labels:
+    tier: front
+spec:
+  containers:
+  - name: alpha
+    image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bravo
+  namespace: q2
+  labels:
+    tier: front
+spec:
+  containers:
+  - name: bravo
+    image: httpd:2.4
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: charlie
+  namespace: q2
+  labels:
+    tier: cache
+spec:
+  containers:
+  - name: charlie
+    image: redis:7
