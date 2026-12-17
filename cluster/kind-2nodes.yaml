@@ -1,0 +1,7 @@
+# Cluster kind a deux noeuds : un control plane et un worker.
+# Utilise par tous les labs a partir du lab 2.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker
