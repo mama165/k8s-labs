@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: front
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client
+  namespace: front
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: client
+  template:
+    metadata:
+      labels:
+        app: client
+    spec:
+      containers:
+        - name: client
+          image: busybox:1.36
+          env:
+            - name: TARGET
+              value: http://web
+          command:
+            - sh
+            - -c
+            - |
+              while true; do
+                if out=$(wget -q -O /dev/null -T 2 "$TARGET" 2>&1); then
+                  echo "$(date +%T) OK"
+                else
+                  echo "$(date +%T) KO $out"
+                fi
+                sleep 1
+              done
