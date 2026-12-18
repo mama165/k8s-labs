@@ -35,8 +35,22 @@ $same = ($expected.Count -eq 3) -and (($expected -join ',') -eq ($actual -join '
 Show "le Service web envoie le trafic aux bons backends, et uniquement a eux" $same
 
 # 3. Le cluster correspond aux manifestes du depot
-kubectl diff -f (Join-Path $here 'manifests') *> $null
-switch ($LASTEXITCODE) {
+# kubectl diff a besoin d'un programme 'diff' : sous Windows, on emprunte celui de Git pour Windows,
+# le temps de la verification seulement.
+$oldPath = $env:Path
+$git = Get-Command git -ErrorAction SilentlyContinue
+$gitBins = @()
+if ($git) { $gitBins += Join-Path (Split-Path (Split-Path $git.Source -Parent) -Parent) 'usr\bin' }
+$gitBins += 'C:\Program Files\Git\usr\bin'
+$diffDir = $gitBins | Where-Object { Test-Path (Join-Path $_ 'diff.exe') } | Select-Object -First 1
+if ($diffDir) { $env:Path = "$diffDir;$env:Path" }
+try {
+    kubectl diff -f (Join-Path $here 'manifests') *> $null
+    $code = $LASTEXITCODE
+} finally {
+    $env:Path = $oldPath
+}
+switch ($code) {
     0 { Show "le cluster correspond aux manifestes du depot" $true }
     1 { Show "le cluster correspond aux manifestes du depot (voir : kubectl diff -f manifests)" $false }
     default { Warn "comparaison impossible avec kubectl diff : verifie a la main que tes fichiers refletent tes corrections" }
