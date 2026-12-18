@@ -23,7 +23,7 @@ spec:
           image: busybox:1.36
           env:
             - name: TARGET
-              value: http://web
+              value: http://web.lab3
           command:
             - sh
             - -c
