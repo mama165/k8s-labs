@@ -41,7 +41,7 @@ spec:
     app: web
   ports:
     - port: 80
-      targetPort: http
+      targetPort: www
 ---
 apiVersion: v1
 kind: Pod
