@@ -42,19 +42,3 @@ spec:
   ports:
     - port: 80
       targetPort: www
----
-apiVersion: v1
-kind: Pod
-metadata:
-  name: web-debug
-  namespace: lab3
-  labels:
-    app: web
-spec:
-  containers:
-    - name: web
-      image: busybox:1.36
-      command: ["sleep", "infinity"]
-      ports:
-        - name: http
-          containerPort: 80
