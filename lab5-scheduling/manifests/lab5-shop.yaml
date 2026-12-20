@@ -1,0 +1,70 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogue
+  namespace: lab5
+  labels:
+    app: catalogue
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: catalogue
+  template:
+    metadata:
+      labels:
+        app: catalogue
+    spec:
+      nodeSelector:
+        disk: ssd
+      containers:
+        - name: catalogue
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - mkdir -p /www && echo catalogue > /www/index.html && exec httpd -f -p 8080 -h /www
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paiement
+  namespace: lab5
+  labels:
+    app: paiement
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: paiement
+  template:
+    metadata:
+      labels:
+        app: paiement
+    spec:
+      containers:
+        - name: paiement
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - mkdir -p /www && echo paiement > /www/index.html && exec httpd -f -p 8080 -h /www
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Gi
