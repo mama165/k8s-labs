@@ -50,7 +50,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: api-credentials
-                  key: password
+                  key: PASSWORD
           command:
             - sh
             - -c
@@ -71,8 +71,14 @@ spec:
               containerPort: 8080
           volumeMounts:
             - name: config
-              mountPath: /etc/config
+              mountPath: /etc/api
               readOnly: true
+          startupProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 3
+            failureThreshold: 15
           readinessProbe:
             httpGet:
               path: /
@@ -82,7 +88,7 @@ spec:
             httpGet:
               path: /
               port: 8080
-            initialDelaySeconds: 5
+            #initialDelaySeconds: 5
             periodSeconds: 3
             failureThreshold: 2
       volumes:
