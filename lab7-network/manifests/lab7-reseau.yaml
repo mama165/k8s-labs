@@ -35,7 +35,7 @@ metadata:
   namespace: lab7
 spec:
   selector:
-    app: api7-svc
+    app: api7
   ports:
     - name: http
       port: 8080
@@ -128,7 +128,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app: client
+              app: client7
       ports:
         - protocol: TCP
           port: 8080
@@ -147,7 +147,9 @@ spec:
     - Ingress
   ingress:
     - from:
-        - podSelector: {}
+        - podSelector:
+            matchLabels:
+              app: api7
       ports:
         - protocol: TCP
           port: 8080
