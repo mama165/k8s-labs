@@ -1,0 +1,10 @@
+# Cluster kind a deux noeuds avec Calico comme CNI : seul un CNI qui applique les NetworkPolicies
+# permet de faire les labs reseau (lab 7). Le CNI par defaut de kind (kindnet) ne les applique pas.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  disableDefaultCNI: true
+  podSubnet: "192.168.0.0/16"
+nodes:
+  - role: control-plane
+  - role: worker

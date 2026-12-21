@@ -1,0 +1,153 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab7
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api7
+  namespace: lab7
+  labels:
+    app: api7
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api7
+  template:
+    metadata:
+      labels:
+        app: api7
+    spec:
+      containers:
+        - name: api7
+          image: busybox:1.36
+          command: ["sh", "-c", "mkdir -p /www && echo api7 > /www/index.html && exec httpd -f -p 8080 -h /www"]
+          ports:
+            - name: http
+              containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api7
+  namespace: lab7
+spec:
+  selector:
+    app: api7-svc
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db7
+  namespace: lab7
+  labels:
+    app: db7
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db7
+  template:
+    metadata:
+      labels:
+        app: db7
+    spec:
+      containers:
+        - name: db7
+          image: busybox:1.36
+          command: ["sh", "-c", "mkdir -p /www && echo db7 > /www/index.html && exec httpd -f -p 8080 -h /www"]
+          ports:
+            - name: http
+              containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db7
+  namespace: lab7
+spec:
+  selector:
+    app: db7
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client7
+  namespace: lab7
+  labels:
+    app: client7
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: client7
+  template:
+    metadata:
+      labels:
+        app: client7
+    spec:
+      containers:
+        - name: client7
+          image: busybox:1.36
+          command: ["sh", "-c", "sleep 3600"]
+---
+# Politique de base : tout le trafic entrant est refuse dans le namespace lab7.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: lab7
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+# Le client doit pouvoir joindre l'API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-client-to-api
+  namespace: lab7
+spec:
+  podSelector:
+    matchLabels:
+      app: api7
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: client
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# La base de donnees ne doit accepter que l'API, pas le client ni le reste du namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-db
+  namespace: lab7
+spec:
+  podSelector:
+    matchLabels:
+      app: db7
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8080
