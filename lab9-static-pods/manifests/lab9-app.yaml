@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab9
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app9
+  namespace: lab9
+  labels:
+    app: app9
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app9
+  template:
+    metadata:
+      labels:
+        app: app9
+    spec:
+      containers:
+        - name: app9
+          image: busybox:1.36
+          command: ["sh", "-c", "sleep 3600"]
