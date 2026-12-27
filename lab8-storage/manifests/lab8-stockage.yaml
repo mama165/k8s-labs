@@ -27,7 +27,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: standrd
+  storageClassName: standard
   resources:
     requests:
       storage: 1Gi
@@ -43,7 +43,7 @@ spec:
   storageClassName: ""
   resources:
     requests:
-      storage: 5Gi
+      storage: 1Gi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -68,7 +68,7 @@ spec:
           command: ["sh", "-c", "touch /storage/ok.txt && sleep 3600"]
           volumeMounts:
             - name: data
-              mountPath: /data
+              mountPath: /storage
             - name: archive
               mountPath: /archive
       volumes:
