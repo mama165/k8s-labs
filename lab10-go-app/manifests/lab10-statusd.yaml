@@ -1,0 +1,119 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab10
+---
+# Dependance surveillee par statusd : un petit serveur HTTP qui repond sur /health
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: echo10
+  namespace: lab10
+  labels:
+    app: echo10
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: echo10
+  template:
+    metadata:
+      labels:
+        app: echo10
+    spec:
+      containers:
+        - name: echo10
+          image: busybox:1.36
+          command: ["sh", "-c", "mkdir -p /www && echo ok > /www/health && httpd -f -p 8080 -h /www"]
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: echo10
+  namespace: lab10
+spec:
+  selector:
+    app: echo10
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: statusd-config
+  namespace: lab10
+data:
+  config.json: |
+    {
+      "timeout_seconds": 2,
+      "interval_seconds": 5,
+      "targets": [
+        { "name": "echo10", "url": "http://echo10.lab10.svc.cluster.local:8080/health" }
+      ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: statusd
+  namespace: lab10
+  labels:
+    app: statusd
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: statusd
+  template:
+    metadata:
+      labels:
+        app: statusd
+    spec:
+      containers:
+        - name: statusd
+          image: statusd:lab10
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PORT
+              value: "8080"
+            - name: CONFIG_FILE
+              value: /etc/statusd/config.json
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 5
+          volumeMounts:
+            - name: config
+              mountPath: /etc/status-d
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: statusd-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: statusd
+  namespace: lab10
+spec:
+  selector:
+    app: statusd
+  ports:
+    - port: 80
+      targetPort: 8080
